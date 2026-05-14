@@ -100,19 +100,8 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-primary-foreground/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-primary-foreground/50">
-            © 2025 Velô Motors. Todos os direitos reservados.
-          </p>
-          <p className="text-sm text-primary-foreground/50">
-            Feito com ❤️ e muito ☕️ por{" "}
-            <a
-              href="https://fernandopapito.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-primary-foreground transition-colors underline"
-            >
-              Papito
-            </a>
-          </p>
+            © 2026 Velô Motors. Todos os direitos reservados.
+         </p>
         </div>
       </div>
     </footer>
