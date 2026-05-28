@@ -26,7 +26,6 @@ import {
   OPTIONAL_PRICES,
 } from '@/store/configuratorStore';
 import { createOrder } from '@/hooks/useOrders';
-import { supabase } from '@/integrations/supabase/client';
 
 import logo from '@/assets/brand.svg';
 import glacierBlueAero from '@/assets/glacier-blue-aero-wheels.png';
@@ -130,56 +129,26 @@ const Order = () => {
 
     // Análise de crédito apenas para financiamento
     if (paymentMethod === 'financiamento') {
-      try {
-        const { data, error } = await supabase.functions.invoke('credit-analysis', {
-          body: { cpf: formData.cpf },
-        });
+      const cpfDigits = formData.cpf.replace(/\D/g, '');
+      const score = 300 + (Number(cpfDigits.slice(-3)) % 601);
+      const entryPercentage = entryValue / totalPrice;
 
-        if (error || !data || typeof data.score !== 'number') {
-          console.error('Credit analysis error:', error || 'Invalid response');
-          toast({
-            title: 'Erro',
-            description: 'Falha ao consultar análise de crédito. Verifique seus dados ou tente mais tarde.',
-            variant: 'destructive',
-            // @ts-ignore - data-testid para testes
-            'data-testid': 'toast-error',
-          });
-          setIsSubmitting(false);
-          return;
-        }
-
-        const score = data.score;
-        const entryPercentage = entryValue / totalPrice;
-
-        // Regras de Decisão (Ordem de Avaliação)
-        // 1️⃣ Regra da Entrada Alta: SE (Entrada >= 50% do Total) E (Score < 700) → APROVADO
-        if (entryPercentage >= 0.5 && score < 700) {
-          orderStatus = 'APROVADO';
-        }
-        // 2️⃣ Score Alto: SE Score > 700 → APROVADO
-        else if (score > 700) {
-          orderStatus = 'APROVADO';
-        }
-        // 3️⃣ Score Médio: SE Score entre 501 e 700 → EM_ANALISE
-        else if (score >= 501 && score <= 700) {
-          orderStatus = 'EM_ANALISE';
-        }
-        // 4️⃣ Score Baixo: SE Score <= 500 → REPROVADO
-        else {
-          orderStatus = 'REPROVADO';
-        }
-
-      } catch (err) {
-        console.error('Credit analysis network error:', err);
-        toast({
-          title: 'Erro',
-          description: 'Falha ao consultar análise de crédito. Verifique seus dados ou tente mais tarde.',
-          variant: 'destructive',
-          // @ts-ignore - data-testid para testes
-          'data-testid': 'toast-error',
-        });
-        setIsSubmitting(false);
-        return;
+      // Regras de Decisão (Ordem de Avaliação)
+      // 1️⃣ Regra da Entrada Alta: SE (Entrada >= 50% do Total) E (Score < 700) → APROVADO
+      if (entryPercentage >= 0.5 && score < 700) {
+        orderStatus = 'APROVADO';
+      }
+      // 2️⃣ Score Alto: SE Score > 700 → APROVADO
+      else if (score > 700) {
+        orderStatus = 'APROVADO';
+      }
+      // 3️⃣ Score Médio: SE Score entre 501 e 700 → EM_ANALISE
+      else if (score >= 501 && score <= 700) {
+        orderStatus = 'EM_ANALISE';
+      }
+      // 4️⃣ Score Baixo: SE Score <= 500 → REPROVADO
+      else {
+        orderStatus = 'REPROVADO';
       }
     }
 
