@@ -34,6 +34,8 @@ export interface Order {
 
 export type ViewMode = 'exterior' | 'interior';
 
+type PersistedConfiguratorState = Partial<Pick<ConfiguratorState, 'configuration'>>;
+
 interface ConfiguratorState {
   configuration: CarConfiguration;
   viewMode: ViewMode;
@@ -175,15 +177,18 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
     {
       name: 'velo-configurator-storage',
       version: 2,
-      migrate: (persistedState: any) => {
-        if (persistedState?.configuration) {
-          const raw = persistedState.configuration.optionals;
+      migrate: (persistedState: unknown) => {
+        const state = persistedState as PersistedConfiguratorState;
+
+        if (state?.configuration) {
+          const raw = state.configuration.optionals;
           const optionals = Array.isArray(raw) ? raw : [];
-          persistedState.configuration.optionals = optionals.filter(
-            (opt: any) => typeof opt === 'string' && opt in (OPTIONAL_PRICES as Record<string, number>)
+          state.configuration.optionals = optionals.filter(
+            (opt): opt is OptionalFeature =>
+              typeof opt === 'string' && opt in (OPTIONAL_PRICES as Record<string, number>)
           );
         }
-        return persistedState;
+        return state;
       },
     }
   )
